@@ -1,0 +1,12 @@
+# Archivos pesados o generados (se recrean con los scripts)
+build/
+build_cuadrado/
+*.zkey
+*.ptau
+*.wtns
+*.pdf.bak
+# Archivos auxiliares de LaTeX
+*.aux
+*.log
+*.out
+*.toc

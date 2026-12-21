@@ -1,0 +1,34 @@
+Orden del witness: w = [1, x, v1, y]  (cada señal tiene posición fija)
+A = [[0, 1, 0, 0], [5, 1, 1, 0]]
+B = [[0, 1, 0, 0], [1, 0, 0, 0]]
+C = [[0, 0, 1, 0], [0, 0, 0, 1]]
+
+✔ Las tres pruebas de la guía pasan.
+Witness válido      [1, 3, 9, 17] → [True, True]
+   fila 1: (3) × (3) = 9   vs   C·w = 9   →  cumple
+   fila 2: (17) × (1) = 17   vs   C·w = 17   →  cumple
+Inválido en fila 1  [1, 3, 8, 16] → [False, True]
+   fila 1: (3) × (3) = 9   vs   C·w = 8   →  FALLA
+   fila 2: (16) × (1) = 16   vs   C·w = 16   →  cumple
+Inválido en fila 2  [1, 4, 16, 17] → [True, False]
+   fila 1: (4) × (4) = 16   vs   C·w = 16   →  cumple
+   fila 2: (25) × (1) = 25   vs   C·w = 17   →  FALLA
+Witnesses al azar: pasaron 0 de 20000 (solo 101 de 1,030,301 combinaciones son válidas).
+Witnesses correctos con un valor cambiado: 30,300 probados y los 30,300 fallaron.
+✔ Los 101 witnesses correctos (x = 0..100) pasan todas las filas.
+Coeficientes de Z (de menor a mayor grado): [2, 98, 1]
+
+  t | Z(t) mod 101
+ ---+-------------
+  1 | 0
+  2 | 0
+  3 | 2
+
+✔ Z(1) = Z(2) = 0 y Z(3) = 2, como pide la guía.
+✔ F(t) = H(t)·Z(t) se cumple para todos los t de 0 a 100.
+G(1) = 0 | G(2) = 100 → G(2) ≠ 0, así que G NO es múltiplo de Z.
+(1, 0) (True, 'bits distintos')
+(0, 1) (True, 'bits distintos')
+(1, 1) (False, 'a y b son iguales  (línea 19: resultado === 1)')
+(0, 0) (False, 'a y b son iguales  (línea 19: resultado === 1)')
+(2, 0) (False, 'a no es un bit  (línea 11: a*(a-1) === 0)')

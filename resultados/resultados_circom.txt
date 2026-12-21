@@ -1,0 +1,17 @@
+non-linear constraints: 1
+linear constraints: 0
+wires: 3
+non-linear constraints: 3
+linear constraints: 1
+wires: 4
+
+== Cuadrado ==
+x=3: witness generado (salida y = x*x)
+x=4: witness generado (salida y = x*x)
+
+== Bits diferentes ==
+(1_0): PASA
+(0_1): PASA
+(1_1): FALLA -> Error in template Diferentes_0 line: 19
+(0_0): FALLA -> Error in template Diferentes_0 line: 19
+(2_0): FALLA -> Error in template Diferentes_0 line: 11

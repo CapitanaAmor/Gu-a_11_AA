@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-tabla]{babel}}{%
+  \renewcommand{\tablename}{Tabla}\renewcommand{\contentsname}{Índice}\renewcommand{\refname}{Referencias}}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize, frame=single, rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3}, breaklines=true, columns=fullflexible,
+  keepspaces=true, xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt,
+  commentstyle=\color{green!40!black}, keywordstyle=\color{blue!60!black}\bfseries,
+  morekeywords={pragma,circom,template,signal,input,output,component},
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ü}{{\"u}}1
+           {→}{{$\to$}}1
+}
+
+\newcommand{\cod}[1]{\texttt{#1}}
+
+% ---------- Tablas de medidas: se leen del cuaderno de Colab (tablas_medidas.tex) ----------
+% Si el archivo no está junto a este .tex, se muestran las mismas tablas con "--" en lo que falta.
+\newcommand{\tablasrespaldo}{%
+\begin{table}[H]\centering
+\caption{Circuitos compilados (cantidades según el compilador Circom 2.1.9; \cod{snarkjs r1cs info} debe dar lo mismo).}\label{tab:circuitos}
+\begin{tabular}{lccccc}\toprule
+Circuito & Cables & Restricciones & Priv. & Púb. (entradas) & Salidas \\ \midrule
+\cod{cuadrado.circom} & 3 & 1 & 1 & 0 & 1 \\
+\cod{diferentes.circom} & 4 & 4 & 2 & 0 & 1 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Pruebas Groth16 del circuito \cod{diferentes.circom}.}\label{tab:groth}
+\begin{tabular}{lcc}\toprule
+Prueba & Esperado & Obtenido \\ \midrule
+Prueba válida (\cod{proof.json}, \cod{public.json}) & Aceptada & -- \\
+\cod{public.json} modificado (1 pasa a 2) & Rechazada & -- \\
+Copia de \cod{proof.json} alterada & Rechazada & -- \\
+Witness con entrada inválida $(a,b)=(2,0)$ & Error al generar & Error (verificado con Circom) \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Tamaño de los archivos generados (completar con el cuaderno).}\label{tab:archivos}
+\begin{tabular}{lr}\toprule
+Archivo & Tamaño (bytes) \\ \midrule
+\cod{diferentes.r1cs} & -- \\ \cod{diferentes.wasm} & -- \\ \cod{witness.wtns} & -- \\
+\cod{pot.ptau} & -- \\ \cod{diferentes\_0000.zkey} & -- \\ \cod{diferentes\_final.zkey} & -- \\
+\cod{verification\_key.json} & -- \\ \cod{proof.json} & -- \\ \cod{public.json} & -- \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Tiempos, mediana de 5 repeticiones (completar con el cuaderno).}\label{tab:tiempos}
+\begin{tabular}{lr}\toprule
+Etapa & Mediana (ms) \\ \midrule
+Compilar (circom) & -- \\ Calcular witness & -- \\ Groth16 setup & -- \\
+Contribución a la clave & -- \\ Generar prueba & -- \\ Verificar prueba & -- \\
+\bottomrule\end{tabular}\end{table}
+
+\noindent\textbf{Entorno:} Circom 2.1.9 (versión de Node.js, snarkjs y sistema: ver salida del cuaderno).}
+
+\begin{document}
+
+% ======================= Carátula =======================
+\begin{titlepage}
+\centering
+\newcommand{\portadaenc}[1]{{\scshape\large #1\par}}   % encabezados: versalitas, mismo tamaño
+\newcommand{\portadaetq}[1]{{\scshape\large #1\par\vspace{2pt}}} % etiquetas
+\newcommand{\portadadato}[1]{{\normalfont\large #1\par}}         % datos: texto normal, mismo tamaño
+\portadaenc{Universidad Nacional de San Antonio Abad del Cusco}
+\vspace{0.7cm}
+\portadaenc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}
+\vspace{0.7cm}
+\portadaenc{Escuela Profesional de Ingeniería Informática y de Sistemas}
+\vspace{1.2cm}
+\includegraphics[height=6cm]{escudo.png}\par
+\vspace{1.4cm}
+\rule{\textwidth}{0.4pt}\par\vspace{0.3cm}
+{\scshape\Large Informe - Laboratorio 11\par}
+\vspace{0.3cm}\rule{\textwidth}{0.4pt}\par\vspace{0.4cm}
+\portadaenc{ZKP, circuitos aritméticos, R1CS, QAP, Groth16 y Circom}
+\vspace{0.7cm}
+\portadaetq{Asignatura}
+\portadadato{Algoritmos Avanzados}
+\vspace{0.5cm}
+\portadaetq{Docente}
+\portadadato{Héctor Eduardo Ugarte Rojas}
+\vspace{0.5cm}
+\portadaetq{Integrantes}
+\portadadato{Renzo Sebastian Quispe Pinares (231907)}
+\portadadato{Jorge Luis Quispe Teves (231816)}
+\portadadato{Nilson Leonel Zuloaga Copa (204322)}
+\portadadato{Maricielo Antonieta Zavala Uchupe (225555)}
+\vfill
+\portadaenc{Cusco, Perú}
+\portadaenc{2026-II}
+\end{titlepage}
+\setcounter{page}{1}
+
+\tableofcontents
+\newpage
+
+\section{Metodología}
+Desarrollamos la guía en un cuaderno de Colab con Python 3, Circom 2.1.9 y snarkjs. Primero armamos el witness $w=[1,x,v_1,y]$ del ejemplo $y=x^2+x+5$ y revisamos las matrices R1CS fila por fila, módulo $p=101$. Luego construimos $Z(t)=(t-1)(t-2)$ y la evaluamos en $t=1,2,3$. Después compilamos dos circuitos, el cuadrado y el de bits diferentes, y los probamos con entradas válidas e inválidas. Por último, con un archivo Powers of Tau de potencia 8, recorrimos el flujo Groth16 del circuito de bits diferentes: compilar, generar witness, preparar claves, probar y verificar. Cada operación repetible se midió cinco veces y se reportó la mediana.
+
+\section{Resultados mínimos requeridos}
+
+\subsection{Matrices R1CS y tres witnesses}
+Orden del witness: $w=[1,\;x,\;v_1,\;y]$. Restricciones: $x\cdot x=v_1$ y $(v_1+x+5)\cdot 1=y$.
+\[
+A=\begin{bmatrix}0&1&0&0\\5&1&1&0\end{bmatrix},\quad
+B=\begin{bmatrix}0&1&0&0\\1&0&0&0\end{bmatrix},\quad
+C=\begin{bmatrix}0&0&1&0\\0&0&0&1\end{bmatrix}.
+\]
+
+\begin{table}[H]\centering
+\caption{Verificación R1CS de los tres witnesses (módulo 101).}\label{tab:r1cs}
+\begin{tabular}{llll}\toprule
+Witness & Fila 1 & Fila 2 & Resultado \\ \midrule
+$[1,3,9,17]$ & $3\cdot3=9$ \checkmark & $17\cdot1=17$ \checkmark & Válido \\
+$[1,3,8,16]$ & $3\cdot3=9\neq 8$ & $16\cdot1=16$ \checkmark & Falla fila 1 \\
+$[1,4,16,17]$ & $4\cdot4=16$ \checkmark & $25\cdot1=25\neq17$ & Falla fila 2 \\
+\bottomrule\end{tabular}
+\end{table}
+Además, el cuaderno comprobó que los 101 witnesses correctos ($x=0,\dots,100$) pasan, que 20\,000 witnesses al azar fallan, y que los 30\,300 witnesses obtenidos cambiando un solo valor de uno correcto también fallan.
+
+\subsection{Polinomio objetivo}
+$Z(t)=(t-1)(t-2)=t^2-3t+2\equiv 2+98t+t^2 \pmod{101}$.
+\begin{table}[H]\centering
+\caption{Evaluación de $Z(t)$ módulo 101.}
+\begin{tabular}{cccc}\toprule
+$t$ & 1 & 2 & 3 \\ \midrule
+$Z(t)$ & 0 & 0 & 2 \\ \bottomrule\end{tabular}
+\end{table}
+Como demostración extra, $F(t)=(t-1)(t-2)(t-3)=H(t)Z(t)$ con $H(t)=t-3$ para todo $t$ de 0 a 100, mientras que $G(t)=(t-1)(t-3)$ no es múltiplo de $Z$ porque $G(2)\neq0$.
+
+\subsection{Circuito del cuadrado}
+\begin{lstlisting}
+pragma circom 2.1.6;
+
+template Cuadrado() {
+    signal input x;
+    signal output y;
+    y <== x * x;
+}
+
+component main = Cuadrado();
+\end{lstlisting}
+Evidencia de ejecución (witness en el orden de Circom: $[1,\,y,\,x]$):
+\begin{table}[H]\centering
+\caption{Ejecución del circuito del cuadrado.}
+\begin{tabular}{ccc}\toprule
+Entrada $x$ & Witness & Salida pública $y$ \\ \midrule
+3 & $[1,9,3]$ & 9 \\ 4 & $[1,16,4]$ & 16 \\ \bottomrule\end{tabular}
+\end{table}
+La restricción compilada es $x\cdot x=y$ (una sola restricción, 3 cables).
+
+\subsection{Circuito de bits diferentes}
+\begin{lstlisting}
+pragma circom 2.1.6;
+
+template Diferentes() {
+    // 1) Declaraciones de señales (siempre primero)
+    signal input a;          // privada
+    signal input b;          // privada
+    signal output resultado; // pública (salida de main)
+    signal delta;            // intermedia (privada)
+
+    // 2) Cada entrada debe ser un bit
+    a * (a - 1) === 0;
+    b * (b - 1) === 0;
+
+    // 3) Diferencia y su cuadrado
+    delta <== a - b;
+    resultado <== delta * delta;
+
+    // 4) Los bits deben ser distintos
+    resultado === 1;
+}
+
+component main = Diferentes();
+\end{lstlisting}
+
+\begin{table}[H]\centering
+\caption{Las cinco pruebas del circuito (generación del witness con Circom 2.1.9).}\label{tab:cinco}
+\begin{tabular}{cclp{6.3cm}}\toprule
+$(a,b)$ & Resultado & Motivo \\ \midrule
+$(1,0)$ & Pasa & Bits distintos: $\delta=1$, $\delta^2=1$ \\
+$(0,1)$ & Pasa & Bits distintos: $\delta=-1$, $\delta^2=1$ \\
+$(1,1)$ & Falla & Bits iguales: $\delta^2=0\neq1$ (falla \cod{resultado === 1}, línea 19) \\
+$(0,0)$ & Falla & Bits iguales: $\delta^2=0\neq1$ (falla \cod{resultado === 1}, línea 19) \\
+$(2,0)$ & Falla & 2 no es un bit: $2\cdot(2-1)=2\neq0$ (falla \cod{a * (a - 1) === 0}, línea 11) \\
+\bottomrule\end{tabular}
+\end{table}
+
+Cuando una restricción falla, Circom muestra \cod{Assert Failed} y no crea el witness. El compilador reportó 3 restricciones no lineales y 1 lineal (4 en total); la señal intermedia \cod{delta} se elimina al optimizar porque es una resta (lineal).
+
+\subsection{Groth16, tamaños y tiempos}
+Los comandos usados están en el cuaderno y en \cod{ejecutar\_groth16.sh}. Las tablas siguientes salen del cuaderno ejecutado en Colab (archivo \cod{tablas\_medidas.tex}).
+
+\InputIfFileExists{tablas_medidas.tex}{}{\tablasrespaldo}
+
+\subsection{Información pública y privada}
+\begin{table}[H]\centering
+\caption{Visibilidad de las señales en cada circuito.}
+\begin{tabular}{lll}\toprule
+Circuito & Privado & Público \\ \midrule
+Ecuación $y=x^2+x+5$ & $x$ y $v_1$ (en teoría) & $y$ (y entonces $x$ casi se deduce) \\
+\cod{cuadrado.circom} & $x$ & $y$ (salida de \cod{main}) \\
+\cod{diferentes.circom} & $a$, $b$ y \cod{delta} & \cod{resultado} (siempre 1) \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Casos mínimos de prueba (sección 16 de la guía)}
+\begin{table}[H]\centering
+\caption{Cobertura de los casos mínimos.}
+\begin{tabular}{p{8.3cm}p{6.2cm}}\toprule
+Caso & Dónde se ve \\ \midrule
+Witness $[1,3,9,17]$ válido; $[1,3,8,16]$ y $[1,4,16,17]$ inválidos & Tabla~\ref{tab:r1cs} \\
+Raíces 1 y 2 de $Z(t)$ & Tabla de $Z(t)$ \\
+Cuadrado con $x=3$ y $x=4$ & Tabla de ejecución del cuadrado \\
+Bits diferentes con las cinco entradas & Tabla~\ref{tab:cinco} \\
+Prueba Groth16 correcta; prueba o entrada pública modificada & Tabla~\ref{tab:groth} \\
+Compilación con señales y lista pública válidas & \cod{circom} compila sin errores; \cod{main} sin lista \cod{public [...]} \\
+\bottomrule\end{tabular}
+\end{table}
+
+% ======================= ANEXO B =======================
+\section{Respuestas a las preguntas de análisis}
+\begin{enumerate}\setlength{\itemsep}{6pt}
+\item \textbf{¿Qué diferencia existe entre una afirmación y un witness?}\\[2pt]
+La afirmación es lo que queremos demostrar (por ejemplo, ``$y=x^2+x+5$ para algún $x$''). El witness son los valores con los que eso se cumple ($x$ y los valores intermedios como $v_1$).
+\item \textbf{¿Por qué R1CS no proporciona por sí solo conocimiento cero?}\\[2pt]
+R1CS es solo una lista de ecuaciones. Quien tiene el witness ve todos los valores. No hay ocultamiento ni una prueba corta.
+\item \textbf{¿Qué representan las filas $A_i$, $B_i$ y $C_i$?}\\[2pt]
+Son combinaciones lineales del witness: $A_i\cdot w$ es el primer factor, $B_i\cdot w$ el segundo y $C_i\cdot w$ el resultado del producto.
+\item \textbf{¿Para qué sirve el polinomio objetivo $Z(t)$?}\\[2pt]
+Vale cero justo en los puntos de las restricciones. Si $A(t)B(t)-C(t)$ es múltiplo de $Z(t)$, todas las restricciones se cumplen a la vez; así muchas comprobaciones se resumen en una divisibilidad.
+\item \textbf{¿Qué añade Groth16 respecto de R1CS y QAP?}\\[2pt]
+Una prueba corta, no interactiva y rápida de verificar sin el witness, con claves ligadas al circuito (por eso importa la configuración confiable).
+\item \textbf{¿Por qué una prueba válida no garantiza que el circuito esté bien diseñado?}\\[2pt]
+La prueba solo asegura que se cumplen las restricciones escritas. Si falta una (por ejemplo, exigir que $a$ sea bit), se puede probar algo que no se quería.
+\item \textbf{¿Qué diferencia existe entre \cod{<==} y \cod{<-}?}\\[2pt]
+\cod{<==} asigna y crea la restricción; \cod{<-} solo asigna y no restringe por sí sola, así que el probador quedaría libre de elegir ese valor.
+\item \textbf{¿Por qué las salidas de \cod{main} son públicas?}\\[2pt]
+El verificador necesita ese valor para comprobar la afirmación, por eso entra en \cod{public.json} automáticamente.
+\item \textbf{¿Qué conoce el verificador y qué no recibe?}\\[2pt]
+Conoce la clave de verificación, las entradas y salidas públicas y la prueba. No recibe el witness ni las entradas privadas.
+\item \textbf{¿Por qué el ejemplo de la ecuación no oculta fuertemente $x$?}\\[2pt]
+$y$ es público y $x^2+x+5=y$ es una ecuación de segundo grado en $x$ con a lo más dos soluciones. Además, con $p=101$ bastan 101 intentos para probar todos los $x$.
+\item \textbf{¿Por qué dos bits diferentes no demuestran colores físicos distintos?}\\[2pt]
+Los bits son solo números 0 y 1. El circuito no sabe qué objeto hay detrás; que 0 sea verde y 1 rojo es una convención fuera del circuito.
+\item \textbf{¿Qué cambia al modificar las entradas públicas o la prueba?}\\[2pt]
+Si cambia \cod{public.json}, la prueba ya no corresponde a esa afirmación; si cambia \cod{proof.json}, la ecuación de verificación deja de cumplirse. En ambos casos el verificador rechaza.
+\end{enumerate}
+
+\subsection*{Diferencia entre compilar, generar witness, probar y verificar}
+\begin{table}[H]\centering
+\begin{tabular}{p{3cm}p{4.8cm}p{6.4cm}}\toprule
+Etapa & Qué hace & Archivos \\ \midrule
+Compilar & Pasa el circuito a restricciones y a un programa de cálculo & \cod{.circom} $\to$ \cod{.r1cs}, \cod{.wasm} \\
+Generar witness & Calcula todas las señales y revisa las restricciones & \cod{input.json} $\to$ \cod{.wtns} \\
+Probar & Crea la prueba con la clave de prueba & \cod{.zkey} + \cod{.wtns} $\to$ \cod{proof.json}, \cod{public.json} \\
+Verificar & Revisa la prueba con la clave de verificación & \cod{verification\_key.json} + \cod{public.json} + \cod{proof.json} $\to$ OK o inválida \\
+\bottomrule\end{tabular}
+\end{table}
+El witness no se envía al verificador porque contiene los valores privados; el verificador solo recibe la prueba y las entradas públicas.
+
+% ======================= ANEXO C =======================
+\section{Entrega y trabajo grupal}
+Archivos entregados:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Cuaderno \cod{guia11\_python.py} y el cuaderno \cod{Guia\_11\_ZKP\_Circom.ipynb}: código Python de los dos primeros ejercicios y flujo Circom/snarkjs.
+\item \cod{cuadrado.circom} y \cod{diferentes.circom}, con entradas válidas e inválidas.
+\item \cod{ejecutar\_groth16.sh}, \cod{probar\_entradas.sh} y la carpeta \cod{inputs/}.
+\item \cod{proof.json}, \cod{public.json} y \cod{verification\_key.json}.
+\item Este informe.
+\end{itemize}
+No se incluyen claves \cod{.zkey} ni \cod{.ptau}. Material educativo: no usar en sistemas reales.
+
+\textbf{Repositorio:} \url{https://github.com/CapitanaAmor/Gu-a_11_AA}\\[4pt]
+\textbf{\emph{Commit}:} \cod{654b5ae} (\href{https://github.com/CapitanaAmor/Gu-a_11_AA/commit/654b5aefd3adbb99e04e4eb089237c2b982328e3}{enlace directo al commit})
+
+
+
+\section{Análisis de resultados}
+Los tres witnesses se comportaron como se esperaba: $[1,3,9,17]$ cumple las dos filas, $[1,3,8,16]$ falla la primera y $[1,4,16,17]$ falla la segunda. El polinomio $Z$ vale 0 en $t=1$ y $t=2$, y vale 2 en $t=3$. El cuadrado compiló con una restricción y dio $y=9$ para $x=3$ y $y=16$ para $x=4$. El circuito de bits diferentes compiló con 4 restricciones; aceptó $(1,0)$ y $(0,1)$ y rechazó $(1,1)$, $(0,0)$ y $(2,0)$. Los resultados de Groth16 (prueba válida aceptada, prueba o entrada pública alterada rechazada), junto con tamaños y tiempos, están en las Tablas~\ref{tab:groth}, \ref{tab:archivos} y~\ref{tab:tiempos}. Los tiempos corresponden a circuitos muy pequeños y no deben compararse como medidas de seguridad ni de rendimiento general.
+
+\section{Conclusiones grupales}
+R1CS comprueba relaciones, pero no oculta el witness; la privacidad la aporta la prueba criptográfica. QAP explica por qué cumplir todas las restricciones equivale a una divisibilidad de polinomios. Una prueba válida solo asegura que se cumplen las restricciones escritas: si falta una, se puede probar algo falso. Los ejemplos usan un campo diminuto, salidas públicas que delatan la entrada y una configuración de desarrollo, así que no ofrecen seguridad real. Además, dos bits distintos no demuestran dos objetos físicos distintos.
+
+\addcontentsline{toc}{section}{Referencias}
+\begin{thebibliography}{9}
+\bibitem{groth} Groth, J. (2016). On the Size of Pairing-Based Non-interactive Arguments. \emph{EUROCRYPT}.
+\bibitem{circom} iden3. \emph{Circom Documentation}. \url{https://docs.circom.io/}
+\bibitem{snarkjs} iden3. \emph{snarkjs}. \url{https://github.com/iden3/snarkjs}
+\bibitem{zkrepl} \emph{zkREPL}. \url{https://zkrepl.dev/}
+\end{thebibliography}
+
+\end{document}
