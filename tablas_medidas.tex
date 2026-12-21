@@ -1,0 +1,47 @@
+% Generado automáticamente por el cuaderno de la Guía 11
+\begin{table}[H]\centering
+\caption{Circuitos compilados (salida de \texttt{snarkjs r1cs info}).}\label{tab:circuitos}
+\begin{tabular}{lccccc}\toprule
+Circuito & Cables & Restricciones & Priv. & Púb. (entradas) & Salidas \\ \midrule
+\texttt{cuadrado.circom} & 3 & 1 & 1 & 0 & 1 \\
+\texttt{diferentes.circom} & 4 & 4 & 2 & 0 & 1 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Pruebas Groth16 del circuito \texttt{diferentes.circom}.}\label{tab:groth}
+\begin{tabular}{lcc}\toprule
+Prueba & Esperado & Obtenido \\ \midrule
+Prueba válida (\texttt{proof.json}, \texttt{public.json}) & Aceptada & Aceptada \\
+\texttt{public.json} modificado (1 pasa a 2) & Rechazada & Rechazada \\
+Copia de \texttt{proof.json} alterada & Rechazada & Rechazada \\
+Witness con entrada inválida $(a,b)=(2,0)$ & Error al generar & Error (código 1) \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Tamaño de los archivos generados.}\label{tab:archivos}
+\begin{tabular}{lr}\toprule
+Archivo & Tamaño (bytes) \\ \midrule
+diferentes.r1cs & 660 \\
+diferentes.wasm & 34\,601 \\
+witness.wtns & 204 \\
+pot.ptau & 296\,367 \\
+diferentes\_0000.zkey & 3\,188 \\
+diferentes\_final.zkey & 3\,596 \\
+verification\_key.json & 2\,927 \\
+proof.json & 806 \\
+public.json & 8 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering
+\caption{Tiempos (mediana de 5 repeticiones) en el entorno de Colab.}\label{tab:tiempos}
+\begin{tabular}{lr}\toprule
+Etapa & Mediana (ms) \\ \midrule
+Compilar (circom) & 27.5 \\
+Calcular witness & 43.1 \\
+Groth16 setup & 449.4 \\
+Contribución a la clave & 702.7 \\
+Generar prueba & 407.7 \\
+Verificar prueba & 406.1 \\
+\bottomrule\end{tabular}\end{table}
+
+\noindent\textbf{Entorno:} Circom 2.1.9, Node.js v22.23.5, snarkjs@0.8.1, Python 3.13.18.

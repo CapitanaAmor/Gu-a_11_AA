@@ -1,0 +1,129 @@
+{
+  "entorno": {
+    "circom": "circom compiler 2.1.9",
+    "node": "v22.23.5",
+    "snarkjs": [
+      "└── snarkjs@0.8.1"
+    ],
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18"
+  },
+  "restricciones": {
+    "cuadrado": {
+      "Wires": 3,
+      "Constraints": 1,
+      "Private Inputs": 1,
+      "Public Inputs": 0,
+      "Labels": 3,
+      "Outputs": 1
+    },
+    "diferentes": {
+      "Wires": 4,
+      "Constraints": 4,
+      "Private Inputs": 2,
+      "Public Inputs": 0,
+      "Labels": 5,
+      "Outputs": 1
+    }
+  },
+  "cuadrado": {
+    "3": 9,
+    "4": 16
+  },
+  "cinco_pruebas": [
+    {
+      "a": 1,
+      "b": 0,
+      "pasa": true,
+      "motivo": "cumple todas las restricciones"
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "pasa": true,
+      "motivo": "cumple todas las restricciones"
+    },
+    {
+      "a": 1,
+      "b": 1,
+      "pasa": false,
+      "motivo": "Assert Failed en línea 19: resultado === 1;"
+    },
+    {
+      "a": 0,
+      "b": 0,
+      "pasa": false,
+      "motivo": "Assert Failed en línea 19: resultado === 1;"
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "pasa": false,
+      "motivo": "Assert Failed en línea 11: a * (a - 1) === 0;"
+    }
+  ],
+  "groth16": {
+    "verificacion_valida": true,
+    "negativas": {
+      "public_modificado": {
+        "aceptada": false,
+        "salida": "\u001b[31;22m[ERROR] \u001b[39;1msnarkJS\u001b[0m: Invalid proof"
+      },
+      "proof_modificado": {
+        "aceptada": false,
+        "salida": "\u001b[31;22m[ERROR] \u001b[39;1msnarkJS\u001b[0m: Proof commitments are not valid."
+      },
+      "entrada_invalida": {
+        "returncode": 1,
+        "witness_creado": false,
+        "error": [
+          "Error: Error: Assert Failed.",
+          "Error in template Diferentes_0 line: 11"
+        ]
+      }
+    }
+  },
+  "tiempos_ms": {
+    "compilar": {
+      "mediana_ms": 27.48397,
+      "repeticiones": 5,
+      "returncode": 0
+    },
+    "witness": {
+      "mediana_ms": 43.091396,
+      "repeticiones": 5,
+      "returncode": 0
+    },
+    "setup": {
+      "mediana_ms": 449.374638,
+      "repeticiones": 5,
+      "returncode": 0
+    },
+    "contribuir": {
+      "mediana_ms": 702.683294,
+      "repeticiones": 5,
+      "returncode": 0
+    },
+    "probar": {
+      "mediana_ms": 407.663132,
+      "repeticiones": 5,
+      "returncode": 0
+    },
+    "verificar": {
+      "mediana_ms": 406.068866,
+      "repeticiones": 5,
+      "returncode": 0
+    }
+  },
+  "tamanos_bytes": {
+    "diferentes.r1cs": 660,
+    "diferentes.wasm": 34601,
+    "witness.wtns": 204,
+    "pot.ptau": 296367,
+    "diferentes_0000.zkey": 3188,
+    "diferentes_final.zkey": 3596,
+    "verification_key.json": 2927,
+    "proof.json": 806,
+    "public.json": 8
+  }
+}
